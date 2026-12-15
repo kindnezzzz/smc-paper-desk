@@ -67,8 +67,9 @@ function render(d){
   `<div class="card"><b>Watchlist</b><span>${(d.watchlist||[]).length}</span></div>`+
   `<div class="card"><b>Wallets audited</b><span>${d.wallets??0}</span></div>`;
  const P=d.positions||[];
+ const tps=p=>(p.tp1?"TP1 ":"")+(p.tp2?"TP2":"");
  $("positions").innerHTML=P.length?`<table><tr><th>Token</th><th>Entry</th><th>Now</th><th class="num">Cost</th><th class="num">Value</th><th class="num">P&L</th><th class="num">%</th><th>Opened</th><th>TPs</th></tr>`+
-  P.map(p=>`<tr><td><code>${short(p.mint)}</code></td><td>${fmt(p.entry)}</td><td>${fmt(p.spot)}</td><td class="num">$${fmt(p.cost)}</td><td class="num">$${fmt(p.value)}</td><td class="num ${p.pnl>=0?'up':'down'}">$${fmt(p.pnl)}</td><td class="num ${p.pnl_pct>=0?'up':'down'}">${fmt(p.pnl_pct)}%</td><td>${dt(p.opened)}</td><td>${p.tp1?"TP1 "}"${p.tp2?"TP2":""}</td></tr>`).join("")+"</table>":"<div class='empty'>No open positions yet. Buys need 3 watchlist entities entering the same token within 180s.</div>";
+  P.map(p=>`<tr><td><code>${short(p.mint)}</code></td><td>${fmt(p.entry)}</td><td>${fmt(p.spot)}</td><td class="num">$${fmt(p.cost)}</td><td class="num">$${fmt(p.value)}</td><td class="num ${p.pnl>=0?'up':'down'}">$${fmt(p.pnl)}</td><td class="num ${p.pnl_pct>=0?'up':'down'}">${fmt(p.pnl_pct)}%</td><td>${dt(p.opened)}</td><td>${tps(p)}</td></tr>`).join("")+"</table>":"<div class='empty'>No open positions yet. Buys need 3 watchlist entities entering the same token within 180s.</div>";
  const C=d.closed||[];
  $("closed").innerHTML=C.length?`<table><tr><th>Token</th><th class="num">Cost</th><th class="num">P&L</th><th class="num">ROI</th><th>Reason</th><th>Closed</th></tr>`+
   C.slice().reverse().map(c=>`<tr><td><code>${short(c.mint)}</code></td><td class="num">$${fmt(c.cost)}</td><td class="num ${c.pnl>=0?'up':'down'}">$${fmt(c.pnl)}</td><td class="num ${c.roi>=0?'up':'down'}">${(c.roi*100).toFixed(0)}%</td><td>${c.reason||""}</td><td>${dt(c.closed)}</td></tr>`).join("")+"</table>":"<div class='empty'>No closed trades yet.</div>";
