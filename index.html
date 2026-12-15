@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart-Money Paper Desk</title>
+<style>
+:root{--bg:#05080f;--card:#0c1220;--edge:#1a2334;--txt:#dbe4f5;--dim:#7b88a5;--green:#3ddc84;--red:#ff5470;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0 2px}h2{font-size:14px;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.sub{color:var(--dim);font-size:13px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
+.card b{display:block;font-size:11px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.card span{font-size:20px;font-weight:700}
+.up{color:var(--green)}.down{color:var(--red)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--edge);border-radius:10px;overflow:hidden;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--edge);white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--dim);font-size:13px;padding:10px 0}
+.log{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--dim);white-space:pre-wrap;word-break:break-all}
+.bar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);margin:6px 0 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.dot.ok{background:var(--green)}
+.wl{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.wl h3{margin:0 0 4px;font-size:13px}.wl .m{color:var(--dim);font-size:12px}
+code{font:12px ui-monospace;color:var(--gold)}
+</style></head><body><div class="wrap">
+<h1>Smart-Money Confluence Paper Desk</h1>
+<div class="sub">paper only · $1,000 fake bankroll · no wallet, no keys · Solana</div>
+<div class="bar"><span class="dot" id="dot"></span><span id="fresh">connecting…</span></div>
+<div class="grid" id="metrics"></div>
+<h2>Open positions</h2><div id="positions"></div>
+<h2>Closed trades</h2><div id="closed"></div>
+<h2>Watchlist entities (audited wallets)</h2><div id="watch"></div>
+<h2>Desk log</h2><div class="log" id="log">—</div>
+</div>
+<script>
+const TOPIC="smcdesk-j7k2v9x";
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null?"—":(n>=0?"+":"")+(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
+const ago=ts=>{const s=Math.max(0,(Date.now()/1000-ts));return s<90?Math.round(s)+"s ago":s<3600?Math.round(s/60)+"m ago":Math.round(s/3600)+"h "+Math.round(s%3600/60)+"m ago"};
+const dt=ts=>ts?new Date(ts*1000).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+const short=m=>m?m.slice(0,6)+"…"+m.slice(-4):"";
+async function load(){
+ try{
+  const r=await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=11m`,{cache:"no-store"});
+  const j=await r.json();
+  const msgs=(j.events||[]).filter(e=>e.event==="message");
+  if(!msgs.length)throw 0;
+  let d=null;for(let i=msgs.length-1;i>=0;i--){try{d=JSON.parse(msgs[i].message);break}catch(e){}}
+  if(!d)throw 0;
+  render(d);
+ }catch(e){ $("fresh").textContent="waiting for first data…"; $("dot").className="dot"; }
+}
+function render(d){
+ const chg=d.equity-d.start;
+ $("dot").className="dot ok";
+ $("fresh").textContent="live · updated "+ago(d.ts);
+ $("metrics").innerHTML=
+  `<div class="card"><b>Equity</b><span class="${chg>=0?'up':'down'}">$${fmt(d.equity)}</span></div>`+
+  `<div class="card"><b>P&L</b><span class="${chg>=0?'up':'down'}">$${fmt(chg)}</span></div>`+
+  `<div class="card"><b>Cash</b><span>$${fmt(d.cash)}</span></div>`+
+  `<div class="card"><b>Cold vault</b><span>$${fmt(d.vault)}</span></div>`+
+  `<div class="card"><b>Open</b><span>${(d.positions||[]).length}</span></div>`+
+  `<div class="card"><b>Closed</b><span>${(d.closed||[]).length}</span></div>`+
+  `<div class="card"><b>Watchlist</b><span>${(d.watchlist||[]).length}</span></div>`+
+  `<div class="card"><b>Wallets audited</b><span>${d.wallets??0}</span></div>`;
+ const P=d.positions||[];
+ $("positions").innerHTML=P.length?`<table><tr><th>Token</th><th>Entry</th><th>Now</th><th class="num">Cost</th><th class="num">Value</th><th class="num">P&L</th><th class="num">%</th><th>Opened</th><th>TPs</th></tr>`+
+  P.map(p=>`<tr><td><code>${short(p.mint)}</code></td><td>${fmt(p.entry)}</td><td>${fmt(p.spot)}</td><td class="num">$${fmt(p.cost)}</td><td class="num">$${fmt(p.value)}</td><td class="num ${p.pnl>=0?'up':'down'}">$${fmt(p.pnl)}</td><td class="num ${p.pnl_pct>=0?'up':'down'}">${fmt(p.pnl_pct)}%</td><td>${dt(p.opened)}</td><td>${p.tp1?"TP1 "}"${p.tp2?"TP2":""}</td></tr>`).join("")+"</table>":"<div class='empty'>No open positions yet. Buys need 3 watchlist entities entering the same token within 180s.</div>";
+ const C=d.closed||[];
+ $("closed").innerHTML=C.length?`<table><tr><th>Token</th><th class="num">Cost</th><th class="num">P&L</th><th class="num">ROI</th><th>Reason</th><th>Closed</th></tr>`+
+  C.slice().reverse().map(c=>`<tr><td><code>${short(c.mint)}</code></td><td class="num">$${fmt(c.cost)}</td><td class="num ${c.pnl>=0?'up':'down'}">$${fmt(c.pnl)}</td><td class="num ${c.roi>=0?'up':'down'}">${(c.roi*100).toFixed(0)}%</td><td>${c.reason||""}</td><td>${dt(c.closed)}</td></tr>`).join("")+"</table>":"<div class='empty'>No closed trades yet.</div>";
+ const W=d.watchlist||[];
+ $("watch").innerHTML=W.length?W.map(e=>`<div class="wl"><h3><code>${short(e.id)}</code> · score ${fmt(e.score)}</h3><div class="m">${(e.members||[]).length} wallet(s): ${(e.members||[]).map(short).map(m=>`<code>${m}</code>`).join(" ")} · WR ${e.win_rate!=null?Math.round(e.win_rate*100)+"%":"—"} · PF ${fmt(e.pf)} · trades ${e.trades??"—"} · admitted ${e.admitted||""}</div></div>`).join(""):"<div class='empty'>No entities yet. Phase 1 is auditing fresh-pool buyers on the free data rails; this fills as qualifying wallets pass the 55% win-rate / 2.2 profit-factor bar.</div>";
+ $("log").textContent=(d.log||[]).join("\n")||"—";
+}
+load();setInterval(load,30000);
+</script></body></html>
