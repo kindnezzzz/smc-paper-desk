@@ -45,8 +45,8 @@ const short=m=>m?m.slice(0,6)+"…"+m.slice(-4):"";
 async function load(){
  try{
   const r=await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=11m`,{cache:"no-store"});
-  const j=await r.json();
-  const msgs=(j.events||[]).filter(e=>e.event==="message");
+  const t=await r.text();
+  const msgs=t.split("\n").filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(e=>e&&e.event==="message");
   if(!msgs.length)throw 0;
   let d=null;for(let i=msgs.length-1;i>=0;i--){try{d=JSON.parse(msgs[i].message);break}catch(e){}}
   if(!d)throw 0;
