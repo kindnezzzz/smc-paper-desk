@@ -1,0 +1,7 @@
+{
+  "bankroll_start": 1000.0,
+  "chains": ["solana"],
+  "phase1": {"scan_interval_s": 900},
+  "phase2": {"watch_poll_s": 90},
+  "phase3": {"tick_s": 60}
+}
