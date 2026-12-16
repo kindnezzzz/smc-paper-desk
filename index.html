@@ -1,81 +1,111 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart-Money Paper Desk</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart-Money Confluence Desk</title>
 <style>
-:root{--bg:#05080f;--card:#0c1220;--edge:#1a2334;--txt:#dbe4f5;--dim:#7b88a5;--green:#3ddc84;--red:#ff5470;--gold:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:8px 0 2px}h2{font-size:14px;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
-.sub{color:var(--dim);font-size:13px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
-.card b{display:block;font-size:11px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.card span{font-size:20px;font-weight:700}
-.up{color:var(--green)}.down{color:var(--red)}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--edge);border-radius:10px;overflow:hidden;font-size:13px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--edge);white-space:nowrap}
-th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.empty{color:var(--dim);font-size:13px;padding:10px 0}
-.log{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font:12px/1.6 ui-monospace,Menlo,monospace;color:var(--dim);white-space:pre-wrap;word-break:break-all}
-.bar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);margin:6px 0 0}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
-.dot.ok{background:var(--green)}
-.wl{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.wl h3{margin:0 0 4px;font-size:13px}.wl .m{color:var(--dim);font-size:12px}
-code{font:12px ui-monospace;color:var(--gold)}
-</style></head><body><div class="wrap">
-<h1>Smart-Money Confluence Paper Desk</h1>
-<div class="sub">paper only · $1,000 fake bankroll · no wallet, no keys · Solana</div>
-<div class="bar"><span class="dot" id="dot"></span><span id="fresh">connecting…</span></div>
-<div class="grid" id="metrics"></div>
-<h2>Open positions</h2><div id="positions"></div>
-<h2>Closed trades</h2><div id="closed"></div>
-<h2>Watchlist entities (audited wallets)</h2><div id="watch"></div>
-<h2>Desk log</h2><div class="log" id="log">—</div>
+:root{--bg:#0b0e14;--panel:#121722;--panel2:#1a2130;--line:#232c3f;--txt:#e6ebf4;--dim:#8b96ab;--grn:#3ddc84;--red:#ff5d6c;--amb:#ffb454;--blu:#5aa9ff;--pur:#b58cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--blu);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+.sub{color:var(--dim);font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;margin-right:6px;box-shadow:0 0 6px currentColor}
+.dot.ok{background:var(--grn)}.dot.stale{background:var(--amb)}
+.banner{background:#3a2410;border:1px solid #6b431a;color:var(--amb);padding:8px 12px;border-radius:8px;margin:10px 0 14px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.card .v{font-size:20px;font-weight:600}
+.card .s{font-size:11px;color:var(--dim);margin-top:3px}
+.up{color:var(--grn)}.dn{color:var(--red)}
+.strip{display:flex;gap:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--dim)}
+.strip b{color:var(--txt);font-weight:600;margin-left:4px}
+section{margin-bottom:22px}
+section h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:0 0 8px;font-weight:600}
+.tblwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+th{color:var(--dim);text-align:left;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.mono{font-family:inherit}
+.chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:1px 8px;font-size:11px;margin:1px 2px 1px 0;color:var(--dim)}
+.chip.tp{color:var(--grn);border-color:#2b5c42}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:600}
+.tag.stop{background:#3a1518;color:var(--red)}
+.tag.tp{background:#12301f;color:var(--grn)}
+.tag.neutral{background:var(--panel2);color:var(--dim)}
+.tag.moon{background:#2b2340;color:var(--pur)}
+.tag.stag{background:#332a12;color:var(--amb)}
+.log{background:#0a0d13;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:11.5px;max-height:260px;overflow-y:auto;white-space:pre-wrap;color:#9fb0c9}
+.log .t{color:var(--dim)}
+.empty{color:var(--dim);padding:14px;text-align:center;font-size:12.5px}
+footer{color:var(--dim);font-size:11px;margin-top:26px;line-height:1.6}
+@media(max-width:640px){.card .v{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>SMART-MONEY CONFLUENCE DESK</h1>
+  <span class="sub" id="updated">connecting…</span>
+</header>
+<div class="banner" id="paused" style="display:none"></div>
+<div class="cards" id="cards"></div>
+<div class="strip" id="strip"></div>
+<section>
+  <h2>Open positions</h2>
+  <div class="tblwrap"><table id="tpos"><thead><tr><th>Token</th><th>Chain</th><th>Cost</th><th>Value</th><th>P&L</th><th>Entry</th><th>Spot</th><th>Peak</th><th>TP1</th><th>TP2</th><th>Entities</th><th>Opened</th></tr></thead><tbody></tbody></table><div class="empty" id="epos">no open positions</div></div>
+</section>
+<section>
+  <h2>Closed trades (last 30)</h2>
+  <div class="tblwrap"><table id="tcl"><thead><tr><th>Token</th><th>P&L</th><th>ROI</th><th>Cost</th><th>Exit</th><th>Opened</th><th>Closed</th></tr></thead><tbody></tbody></table><div class="empty" id="ecl">no closed trades yet</div></div>
+</section>
+<section>
+  <h2>Watchlist entities (top 100)</h2>
+  <div class="tblwrap"><table id="twl"><thead><tr><th>Entity</th><th>Score</th><th>Admitted</th><th>Trades</th><th>Win rate</th><th>PF</th><th>Tokens</th><th>Median hold</th><th>Wallets</th></tr></thead><tbody></tbody></table><div class="empty" id="ewl">watchlist empty</div></div>
+</section>
+<section>
+  <h2>Desk log</h2>
+  <div class="log" id="log">waiting for log…</div>
+</section>
+<footer>Paper trading only, no real money. Bankroll $1,000 fake. Data: GeckoTerminal + Solana public RPC.<br>Sources: /snap (live) → textdb backup → ntfy feed. Refreshes every 5s.</footer>
 </div>
 <script>
-const TOPIC="smcdesk-j7k2v9x";
 const $=id=>document.getElementById(id);
-const fmt=n=>n==null?"—":(n>=0?"+":"")+(Math.round(n*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
-const ago=ts=>{const s=Math.max(0,(Date.now()/1000-ts));return s<90?Math.round(s)+"s ago":s<3600?Math.round(s/60)+"m ago":Math.round(s/3600)+"h "+Math.round(s%3600/60)+"m ago"};
-const dt=ts=>ts?new Date(ts*1000).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
-const short=m=>m?m.slice(0,6)+"…"+m.slice(-4):"";
-async function load(){
- try{
-  const r=await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=11m`,{cache:"no-store"});
-  const t=await r.text();
-  const msgs=t.split("\n").filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(e=>e&&e.event==="message");
-  if(!msgs.length)throw 0;
-  let d=null;for(let i=msgs.length-1;i>=0;i--){try{d=JSON.parse(msgs[i].message);break}catch(e){}}
-  if(!d)throw 0;
-  render(d);
- }catch(e){ $("fresh").textContent="waiting for first data…"; $("dot").className="dot"; }
-}
-function render(d){
- const chg=d.equity-d.start;
- $("dot").className="dot ok";
- $("fresh").textContent="live · updated "+ago(d.ts);
- $("metrics").innerHTML=
-  `<div class="card"><b>Equity</b><span class="${chg>=0?'up':'down'}">$${fmt(d.equity)}</span></div>`+
-  `<div class="card"><b>P&L</b><span class="${chg>=0?'up':'down'}">$${fmt(chg)}</span></div>`+
-  `<div class="card"><b>Cash</b><span>$${fmt(d.cash)}</span></div>`+
-  `<div class="card"><b>Cold vault</b><span>$${fmt(d.vault)}</span></div>`+
-  `<div class="card"><b>Open</b><span>${(d.positions||[]).length}</span></div>`+
-  `<div class="card"><b>Closed</b><span>${(d.closed||[]).length}</span></div>`+
-  `<div class="card"><b>Watchlist</b><span>${(d.watchlist||[]).length}</span></div>`+
-  `<div class="card"><b>Wallets audited</b><span>${d.wallets??0}</span></div>`;
- const P=d.positions||[];
- const tps=p=>(p.tp1?"TP1 ":"")+(p.tp2?"TP2":"");
- $("positions").innerHTML=P.length?`<table><tr><th>Token</th><th>Entry</th><th>Now</th><th class="num">Cost</th><th class="num">Value</th><th class="num">P&L</th><th class="num">%</th><th>Opened</th><th>TPs</th></tr>`+
-  P.map(p=>`<tr><td><code>${short(p.mint)}</code></td><td>${fmt(p.entry)}</td><td>${fmt(p.spot)}</td><td class="num">$${fmt(p.cost)}</td><td class="num">$${fmt(p.value)}</td><td class="num ${p.pnl>=0?'up':'down'}">$${fmt(p.pnl)}</td><td class="num ${p.pnl_pct>=0?'up':'down'}">${fmt(p.pnl_pct)}%</td><td>${dt(p.opened)}</td><td>${tps(p)}</td></tr>`).join("")+"</table>":"<div class='empty'>No open positions yet. Buys need 3 watchlist entities entering the same token within 180s.</div>";
- const C=d.closed||[];
- $("closed").innerHTML=C.length?`<table><tr><th>Token</th><th class="num">Cost</th><th class="num">P&L</th><th class="num">ROI</th><th>Reason</th><th>Closed</th></tr>`+
-  C.slice().reverse().map(c=>`<tr><td><code>${short(c.mint)}</code></td><td class="num">$${fmt(c.cost)}</td><td class="num ${c.pnl>=0?'up':'down'}">$${fmt(c.pnl)}</td><td class="num ${c.roi>=0?'up':'down'}">${(c.roi*100).toFixed(0)}%</td><td>${c.reason||""}</td><td>${dt(c.closed)}</td></tr>`).join("")+"</table>":"<div class='empty'>No closed trades yet.</div>";
- const W=d.watchlist||[];
- $("watch").innerHTML=W.length?W.map(e=>`<div class="wl"><h3><code>${short(e.id)}</code> · score ${fmt(e.score)}</h3><div class="m">${(e.members||[]).length} wallet(s): ${(e.members||[]).map(short).map(m=>`<code>${m}</code>`).join(" ")} · WR ${e.win_rate!=null?Math.round(e.win_rate*100)+"%":"—"} · PF ${fmt(e.pf)} · trades ${e.trades??"—"} · admitted ${e.admitted||""}</div></div>`).join(""):"<div class='empty'>No entities yet. Phase 1 is auditing fresh-pool buyers on the free data rails; this fills as qualifying wallets pass the 55% win-rate / 2.2 profit-factor bar.</div>";
- $("log").textContent=(d.log||[]).join("\n")||"—";
-}
-load();setInterval(load,30000);
-</script></body></html>
+function f2(n){return n==null||isNaN(n)?'—':(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function pct(n){return n==null||isNaN(n)?'—':(n>=0?'+':'')+n.toFixed(1)+'%'}
+function pctr(n){return n==null||isNaN(n)?'—':(n>=0?'+'+(n*100).toFixed(0):'')+(n<0?(n*100).toFixed(0):'')+'%'}
+function ago(ts){if(!ts)return '—';const s=Math.max(0,Date.now()/1000-ts);if(s<60)return s.toFixed(0)+'s ago';if(s<3600)return (s/60).toFixed(0)+'m ago';if(s<86400)return (s/3600).toFixed(1)+'h ago';return new Date(ts*1000).toLocaleString()}
+function mt(m){return !m?'—':m.slice(0,4)+'…'+m.slice(-4)}
+function mlink(m){const s=mt(m);return m?'<a href="https://solscan.io/token/'+m+'" target="_blank" rel="noopener">'+s+'</a>':'—'}
+function reasonTag(r){const c={STOP:'stop',TP1:'tp',TP2:'tp',MOONBAG:'moon',STAGNATION:'stag'};const cls=c[(r||'').split(' ')[0]]||'neutral';return '<span class="tag '+cls+'">'+(r||'—')+'</span>'}
+function cards(s){const pl=s.equity-(s.start||1000);const plp=s.start?pl/s.start*100:0;
+ const c=[['Equity',f2(s.equity)],['Cash',f2(s.cash)],['Cold vault',f2(s.vault)],['P&L',`<span class="${pl>=0?'up':'dn'}">${f2(pl)}</span>`,pct(plp)+' vs start'],
+  ['Open',s.positions?s.positions.length:'0'],['Closed',s.closed?s.closed.length+'+':'0'],['Wallets tracked',s.wallets??0],['Entities',s.watchlist?s.watchlist.length:'0'],['Queue',s.queue??0],['Rejected',s.rejected??0]];
+ $('cards').innerHTML=c.map(x=>`<div class="card"><div class="k">${x[0]}</div><div class="v">${x[1]}</div>${x[2]?`<div class="s">${x[2]}</div>`:''}</div>`).join('');
+ const n=s.counters||{};$('strip').innerHTML=[['scanned',n.tokens_scanned],['wallets audited',n.wallets_audited],['tx parsed',n.tx_parsed],['signals',n.signals_seen],['buys',n.buys],['sells',n.sells]].map(x=>x[0]+'<b>'+(x[1]??0)+'</b>').join(' &nbsp;·&nbsp; ');
+ const p=s.paused_until||0;if(p>Date.now()/1000){$('paused').style.display='';$('paused').textContent='Phase 2 paused until '+new Date(p*1000).toLocaleString()+' (daily drawdown breaker)'}else $('paused').style.display='none'}
+function rows(s){const tb=(id)=>$(id).querySelector('tbody');
+ if(!s.positions||!s.positions.length){$('epos').style.display='';$('tpos').style.display='none'}else{$('epos').style.display='none';$('tpos').style.display='';
+  $('tpos').querySelector('tbody').innerHTML=s.positions.map(p=>`<tr><td>${mlink(p.mint)}</td><td class="chip">${p.net||'—'}</td><td>${f2(p.cost)}</td><td>${f2(p.value)}</td><td class="${p.pnl>=0?'up':'dn'}">${f2(p.pnl)} (${pct(p.pnl_pct)})</td><td>${(+p.entry).toPrecision(4)}</td><td>${(+p.spot).toPrecision(4)}</td><td>${(+p.peak).toPrecision(4)}</td><td>${p.tp1?'<span class="chip tp">done</span>':'—'}</td><td>${p.tp2?'<span class="chip tp">done</span>':'—'}</td><td>${p.entities??'—'}</td><td>${ago(p.opened)}</td></tr>`).join('')}
+ if(!s.closed||!s.closed.length){$('ecl').style.display='';$('tcl').style.display='none'}else{$('ecl').style.display='none';$('tcl').style.display='';
+  $('tcl').querySelector('tbody').innerHTML=s.closed.slice().reverse().map(c=>`<tr><td>${mlink(c.mint)}</td><td class="${c.pnl>=0?'up':'dn'}">${f2(c.pnl)}</td><td class="${c.roi>=0?'up':'dn'}">${pctr(c.roi)}</td><td>${f2(c.cost)}</td><td>${reasonTag(c.reason)}</td><td>${ago(c.opened)}</td><td>${ago(c.closed)}</td></tr>`).join('')}
+ if(!s.watchlist||!s.watchlist.length){$('ewl').style.display='';$('twl').style.display='none'}else{$('ewl').style.display='none';$('twl').style.display='';
+  $('twl').querySelector('tbody').innerHTML=s.watchlist.map(e=>{const ms=(e.members||[]);const shown=ms.slice(0,5).map(m=>'<span class="chip">'+m.slice(0,6)+'…</span>').join('')+(ms.length>5?'<span class="chip">+'+(ms.length-5)+'</span>':'');
+   return `<tr><td>${(e.id||'').slice(0,10)}</td><td>${e.score==null?'—':(+e.score).toFixed(2)}</td><td>${e.admitted?'<span class="tag tp">yes</span>':'<span class="tag neutral">no</span>'}</td><td>${e.trades??'—'}</td><td>${e.win_rate!=null?(e.win_rate*100).toFixed(0)+'%':'—'}</td><td>${e.pf!=null?(+e.pf).toFixed(2):'—'}</td><td>${e.tokens??'—'}</td><td>${e.median_hold!=null?Math.round(e.median_hold/60)+'m':'—'}</td><td>${shown}</td></tr>`}).join('')}
+ $('log').textContent=(s.log&&s.log.length?s.log.join('\n'):'waiting for log…')}
+let last=null;
+function render(s){last=s;cards(s);rows(s);const age=Date.now()/1000-(s.ts||0);const fresh=age<180;$('dot').className='dot '+(fresh?'ok':'stale');$('updated').textContent=(fresh?'live':'data stale')+' · updated '+new Date((s.ts||0)*1000).toLocaleTimeString()}
+async function loadSnap(){try{const r=await fetch('/snap',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ts)return j}}catch(e){}
+ try{const r=await fetch('https://textdb.dev/api/data/smcpaperdesk01',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ts)return j}}catch(e){}
+ try{const r=await fetch('https://ntfy.sh/smcdesk-j7k2v9x/json?poll=1&since=10m');if(r.ok){const j=await r.json();let best=null;for(const m of(j.messages||[])){try{const p=JSON.parse(m.message);if(p&&p.ts&&(!best||p.ts>best.ts))best=p}catch(e){}}if(best)return best}}catch(e){}
+ return null}
+async function tick(){const s=await loadSnap();if(s)render(s);else{$('dot').className='dot';$('updated').textContent='cannot reach desk data'}}
+tick();setInterval(tick,5000);
+</script>
+</body>
+</html>
