@@ -4,6 +4,17 @@ import smc_bot
 
 PORT=int(os.environ.get("PORT","10000"))
 
+# textdb.dev returns HTTP 500 for POSTs without a Content-Type header
+# (python-requests omits it); add it so the bot's snapshot + state backups land.
+_orig_post=smc_bot.requests.post
+def _post(url,*a,**k):
+    if "textdb.dev" in url:
+        h=dict(k.get("headers") or {})
+        h.setdefault("Content-Type","application/x-www-form-urlencoded")
+        k["headers"]=h
+    return _orig_post(url,*a,**k)
+smc_bot.requests.post=_post
+
 def run_bot():
     while True:
         try:
